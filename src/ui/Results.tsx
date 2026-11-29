@@ -289,7 +289,7 @@ export default function Results({ ws }: { ws: Workspace }) {
                 ))}
               </select>
             </label>
-            {!ws.hosted && <label>Provider<select value={provider} onChange={e=>setProvider(e.target.value)}>
+            {!ws.hosted && <label>Provider<select aria-label="Provider" value={provider} onChange={e=>setProvider(e.target.value)}>
               <option value="">All providers</option>{[...new Set(rows.flatMap(r=>r.sources?.map(s=>s.provider) ?? [r.provider]).filter(Boolean))].map(p=><option key={p}>{p}</option>)}
             </select></label>}
             <button className="quiet small" onClick={() => setAscending(!ascending)}>
