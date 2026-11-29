@@ -24,6 +24,7 @@ class LocalIdentity(unittest.TestCase):
 
     def test_instance_category(self):
         rows = {s['name']:s['category'] for s in catalog(self.items, 'fixture')['sites']}
+        self.assertEqual(rows['Scratch'], 'Development')
         self.assertEqual(rows['mastodon.online'], 'Social Media')
         self.assertEqual(rows['lemmy.ml'], 'Forums')
 

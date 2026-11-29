@@ -7,7 +7,7 @@ import requests
 
 import federated
 from catalog import describe
-from http_workers import NetworkPool
+from http_workers import DnsFailure, NetworkPool
 from maigret_provider import check, eligible, snapshot
 from native_profiles import EXTRA, NATIVE, native
 from providers import original
@@ -58,6 +58,8 @@ def catalog(items, version):
     for row in result['sites']:
         item = items[row['name']]
         row['engines'] = modes(item)
+        if row['category'] == 'Other' and 'native' in item:
+            row['category'] = item['native']['category']
         if any(federated.family(rule) for _, rule in item.get('maigret', [])):
             row['federated'] = True
             if row['category'] == 'Forums' and any(federated.family(rule) == 'mastodon' for _,rule in item['maigret']):
@@ -80,6 +82,7 @@ class SharedNetwork:
         self.network = network
         self.responses = {}
         self.failures = {}
+        self.dns_failures = {}
 
     def request(self, command):
         # Use one anonymous user agent across the Deep run. Content negotiation
@@ -90,11 +93,17 @@ class SharedNetwork:
         headers['user-agent'] = 'HuntWick public profile lookup'
         key = (command['url'],command['method'],tuple(sorted(headers.items())),bool(command['redirect']))
         failure_key = (command['method'], command['url'])
+        host = urlsplit(command['url']).hostname
+        if host in self.dns_failures:
+            raise self.dns_failures[host]
         if failure_key in self.failures:
             raise self.failures[failure_key]
         if key not in self.responses:
             try:
                 res = self.network.request({**command, 'headers':headers})
+            except DnsFailure as exc:
+                self.dns_failures[host] = exc
+                raise
             except (requests.Timeout, requests.ConnectionError) as exc:
                 self.failures[failure_key] = exc
                 raise
@@ -147,8 +156,8 @@ def run_profile(mode, name, item, username, timeout, network, retry):
             row = fn(provider_name,rule,username,budget,shared)
             reports.append(row)
             transient = (row.get('http') is None and
-                         (row['status'] == 'timed_out' or 'Connection failure' in
-                          (row.get('verdict'), row.get('message'))))
+                         (row['status'] == 'timed_out' or
+                          bool({'Connection failure', 'DNS failure'} & {row.get('verdict'), row.get('message')})))
             if transient:
                 continue
             if (row['status'] in {'blocked','timed_out','error'} or row.get('http') in {401,403,407,429,451}

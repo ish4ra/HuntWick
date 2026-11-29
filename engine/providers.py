@@ -55,6 +55,26 @@ def http_warning(response):
     return None
 
 
+def api_identity_matches(probe, response, username):
+    """Require matching owner data for reviewed public API routes."""
+    github = probe == 'https://api.github.com/users/' + username
+    gitlab = probe == 'https://gitlab.com/api/v4/users?username=' + username
+    if not (github or gitlab):
+        return True
+    if response.url != probe or response.status_code != 200:
+        return False
+    try:
+        user = response.json()
+    except (ValueError, RecursionError):
+        return False
+    if gitlab:
+        user = user[0] if isinstance(user, list) and len(user) == 1 else None
+    field = 'login' if github else 'username'
+    return (isinstance(user, dict) and isinstance(user.get(field), str)
+            and user[field].casefold() == username.casefold()
+            and type(user.get('id')) is int and user['id'] > 0)
+
+
 def sherlock_site(name, definition, username, timeout, network=None):
     started = monotonic()
     rule = dict(definition)
@@ -81,6 +101,9 @@ def sherlock_site(name, definition, username, timeout, network=None):
             elif verdict is QueryStatus.WAF:
                 event['status'] = 'blocked'
             event['message'] = 'Sherlock reported '+verdict.value+'. HTTP '+str(response.status_code)+'.'
+            probe = rule.get('urlProbe', rule['url']).format(username)
+            if event['status'] == 'provider_match' and not api_identity_matches(probe, response, username):
+                event.update(status='inconclusive', message='Response lacked the requested profile identity.')
             if warning and verdict is QueryStatus.CLAIMED:
                 event['message'] += ' Conflicting evidence: '+warning.replace('_',' ')+'.'
         else:
