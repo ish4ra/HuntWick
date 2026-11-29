@@ -1,6 +1,6 @@
 [project]
 name = "huntwick-engine"
-version = "0.1.0"
+version = "0.1.1b1"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "sherlock-project==0.16.2",

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1-beta.1
+
+### Desktop search and results
+
+- Deep Search can continue on an independent profile host after a DNS failure. The failed provider remains visible in the source evidence.
+- GitHub and GitLab public API checks validate the returned account identity. Enhanced and Deep searches use owner metadata on YouTube and TikTok.
+- The Engine column and result cards identify the primary provider and show the verdict from each participating provider. Saved searches retain recorded attribution.
+- The per-engine summary shows completed checks, positives, verified matches, unique contributions and unresolved outcomes. Shared positives count once per provider and do not count as unique discoveries.
+- On the controlled offline fixtures, Deep Search recovered one more true candidate (4 to 5), verified one more account (3 to 4) and reduced false positives from one to zero. Maigret false positives fell from three to zero. Live platform behavior and catalog-wide recall still require owner testing.
+
 ## 0.1.0
 
 ### Desktop discovery

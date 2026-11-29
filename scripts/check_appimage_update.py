@@ -62,22 +62,19 @@ def acceptance(tmp):
                         self.send_error(404)
                         return
                     data = dict(manifest)
-                    if n < 6:
-                        data['version'] = '0.0.1'
+                    data['version'] = '0.1.0'
                     if n == 6:
                         data['version'] = '1.10.0'
                 else:
                     data = dict(manifest)
                     if n == 1:
-                        data['version'] = '0.2.0-beta.1'
+                        data['version'] = VERSION
                     if n == 2:
                         data['version'] = '0.0.1'
                     elif n == 3:
                         data['platforms'] = {'unsupported': next(iter(manifest['platforms'].values()))}
                     elif n == 5:
                         data['version'] = '1.9.0-rc.10'
-                    elif n == 6:
-                        data['version'] = '0.1.0-rc.7'
                     elif n == 4:
                         data['platforms'] = {'linux-x86_64': dict(manifest['platforms']['linux-x86_64'],signature='invalid')}
                 body = json.dumps(data).encode()
@@ -103,10 +100,13 @@ def acceptance(tmp):
         manifest={'version':VERSION,'platforms':{'linux-x86_64':{
             'url':origin+payload.name,'signature':Path(str(payload)+'.sig').read_text().strip()}}}
         (feed/'latest.json').write_text(json.dumps(manifest))
-        # Build an older installed client using exactly the candidate native updater.
+        # Build an older installed client from the published stable source.
         # Only its build-time trust anchor, feed, version and test driver differ.
         checkout=tmp/'old'
         run('git','clone','-q','--local','--no-hardlinks',ROOT,checkout)
+        stable_source = 'b00c71a27dc3070d185f4824fc094bea845641f4'
+        run('git','fetch','-q','--depth=1','https://github.com/ish4ra/HuntWick.git',stable_source,cwd=checkout)
+        run('git','checkout','-q','--detach',stable_source,cwd=checkout)
         (checkout/'node_modules').symlink_to(ROOT/'node_modules',target_is_directory=True)
         (checkout/'engine/dist').symlink_to(ROOT/'engine/dist',target_is_directory=True)
         service=checkout/'src-tauri/src/updates.rs'
@@ -147,8 +147,8 @@ def acceptance(tmp):
         app.write_text(app.read_text().replace('ws.desktop && <Updates','ws.desktop && !("__HUNTWICK_VERIFY_INSTALL__" in window) && <Updates'))
         env.update(CARGO_TARGET_DIR=str(ROOT/'src-tauri/target'), APPIMAGE_EXTRACT_AND_RUN='1')
         run(cli,'build','--ci','--target',TARGET,'--bundles','appimage','--config',
-            json.dumps({'version':'0.1.0-rc.7'}),'--','--locked',cwd=checkout,env=env)
-        old,=(ROOT/'src-tauri/target'/TARGET/'release/bundle/appimage').glob('*0.1.0-rc.7*.AppImage')
+            json.dumps({'version':'0.1.0'}),'--','--locked',cwd=checkout,env=env)
+        old,=(ROOT/'src-tauri/target'/TARGET/'release/bundle/appimage').glob('*_0.1.0_*.AppImage')
         installed=tmp/'installed.AppImage'
         shutil.copy2(old,installed)
         with payload.open('rb') as stream:

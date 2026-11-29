@@ -20,6 +20,7 @@ jobs:
       github.ref != 'refs/heads/verify/rc6' && github.ref != 'refs/heads/promote/rc6' &&
       !(github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[stable production] ')) &&
       github.ref != 'refs/heads/verify/stable' && github.ref != 'refs/heads/promote/stable' &&
+      github.ref != 'refs/heads/verify/beta1' && github.ref != 'refs/heads/promote/beta1' &&
       github.ref != 'refs/heads/verify/rc7' && github.ref != 'refs/heads/promote/rc7' &&
       github.ref != 'refs/heads/build/production-candidate' &&
       !(github.event_name == 'push' && github.ref == 'refs/heads/feat/phase-1-desktop-mvp' &&
