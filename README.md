@@ -4,7 +4,7 @@
 
 ![HuntWick — OSINT, simplified.](docs/readme-assets/hero.svg)
 
-[Static hero](docs/readme-assets/hero-static.png) · [RC.7 production checks](https://github.com/ish4ra/HuntWick/actions/runs/46212307953) · [RC.7 Web CI](https://github.com/ish4ra/HuntWick/actions/runs/46212307988)
+[Static hero](docs/readme-assets/hero-static.png) · [Stable production checks](https://github.com/ish4ra/HuntWick/actions/runs/46233883428) · [Stable Web CI](https://github.com/ish4ra/HuntWick/actions/runs/46233883393)
 
 HuntWick Desktop is a local application for discovering public profiles that use a particular username. Enter a handle, keep the default **Full search** for every enabled compatible platform, or choose **Quick search** for a curated set. Select **Search** to start. Results appear as checks finish. A matching username alone cannot establish identity or common ownership.
 
@@ -12,15 +12,15 @@ HuntWick Desktop is a local application for discovering public profiles that use
 
 [Desktop in light mode](docs/rc6-media/pivot/desktop-light.png) · [Web in light mode](docs/rc6-media/pivot/web-light.png)
 
-## Download the published preview
+## Download HuntWick v0.1.0
 
-RC.7 is the published preview. In RC.6, open **Settings → Software updates**, enable **Include prereleases**, then select **Check for updates → Install 0.1.0-rc.7 and restart → Confirm restart**. [Release](https://github.com/ish4ra/HuntWick/releases/tag/v0.1.0-rc.7) · [Checksums](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0-rc.7/SHA256SUMS) · [Verification and owner acceptance](docs/rc7-candidate.md)
+HuntWick v0.1.0 is the first stable release. From installed RC.7, open **Settings → Software updates → Check for updates**, select **Install 0.1.0 and restart**, then **Confirm restart**. Both prerelease preference settings offer the stable upgrade. [Release](https://github.com/ish4ra/HuntWick/releases/tag/v0.1.0) · [Checksums](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/SHA256SUMS) · [Verification](docs/stable-release.md)
 
-[Apple Silicon DMG](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0-rc.7/HuntWick-0.1.0-rc.7-aarch64-apple-darwin.dmg) · [Intel Mac DMG](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0-rc.7/HuntWick-0.1.0-rc.7-x86_64-apple-darwin.dmg) · [Windows x64](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0-rc.7/HuntWick-0.1.0-rc.7-x86_64-pc-windows-msvc.exe) · [Linux Debian](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0-rc.7/HuntWick-0.1.0-rc.7-x86_64-unknown-linux-gnu.deb) · [Linux AppImage](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0-rc.7/HuntWick-0.1.0-rc.7-x86_64-unknown-linux-gnu.AppImage)
+[Apple Silicon DMG](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-aarch64-apple-darwin.dmg) · [Intel Mac DMG](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-apple-darwin.dmg) · [Windows x64](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-pc-windows-msvc.exe) · [Linux Debian](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-unknown-linux-gnu.deb) · [Linux AppImage](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-unknown-linux-gnu.AppImage)
 
 The installers bundle the Python runtime and Sherlock. Launch HuntWick from your applications menu. The platform directory and settings work offline. A live search needs a network connection to the selected sites.
 
-## Search workspace in RC.7
+## Search workspace in v0.1.0
 
 [Compact search console](docs/rc6-media/full-console-760.png) · [Coverage and live comparison](docs/rc6-quality.md) · [Search reliability measurements](docs/rc6-search-quality.md)
 
@@ -51,7 +51,7 @@ The radar uses small circular blips with larger keyboard and pointer targets. Ea
 
 The desktop Search console can include adult-labeled platforms with one persistent switch and enable experimental upstream-excluded checks separately. The diagnostic JSON export omits handles and profile URLs. [Coverage and CLI comparison](docs/catalog-audit.md)
 
-New RC.7 installations check for stable updates. **Include prereleases** saves your choice for startup and manual checks. **Check for updates** offers the newest eligible version across the selected channels. Installation requires a newer, signed release and a configured production verification key. The manual download path remains available for Debian and development builds. [Signing and installation](docs/packaging.md)
+New installations check for stable updates. **Include prereleases** saves your choice for startup and manual checks. **Check for updates** offers the newest eligible version across the selected channels. Installation requires a newer, signed release and a configured production verification key. The manual download path remains available for Debian and development builds. [Signing and installation](docs/packaging.md)
 
 
 - See the selected scope, progress, elapsed time and outcome counts. Cancel an active search to keep the results received so far.
@@ -83,9 +83,9 @@ Read the [architecture](docs/architecture.md), [test commands](docs/development.
 
 The bundled adapter invokes the pinned Sherlock and Maigret Python libraries. Desktop preserves their original verdicts. Native API evidence is labeled separately, and the hosted service retains its restricted two-site policy. The site database is pinned and integrity checked. Website behavior may change between snapshots. [Sherlock](https://github.com/sherlock-project/sherlock) · [Maigret](https://github.com/soxoj/maigret) · [snapshot provenance](engine/notices/Provenance.md) · [third-party notices](THIRD_PARTY_NOTICES.md) · [HuntWick MIT license](LICENSE)
 
-## Roadmap
+## Coverage and limitations
 
-The owner installed RC.6 through the Apple Silicon updater. The published RC.7 preview addresses the remaining search, logo and updater feedback. Installed RC.7 acceptance and explicit approval precede stable. [Candidate scope and measurements](docs/rc7-coverage.md) [Production evidence and stable checklist](docs/rc6-production.md)
+Full Search covers 4,553 eligible routes by default and 4,570 with adult platforms enabled. Instance access, site changes and rate limits affect results. RubyGems now uses first-party profile identity evidence in Enhanced and Deep. [Stable catalog review](docs/stable-catalog.md) · [Artwork credits](docs/platform-logos/README.md)
 
 ## Web Edition
 
@@ -95,7 +95,7 @@ The access-restricted Web Edition serves the shared interface through FastAPI. I
 
 ![Authenticated browser search and CSV export menu using a synthetic handle](docs/readme-assets/web-search.gif)
 
-[Desktop browser screenshot](docs/rc6-media/pivot/web-desktop.png) · [Mobile screenshot](docs/rc6-media/pivot/web-mobile.png) · [Web CI](https://github.com/ish4ra/HuntWick/actions/runs/46212307988)
+[Desktop browser screenshot](docs/rc6-media/pivot/web-desktop.png) · [Mobile screenshot](docs/rc6-media/pivot/web-mobile.png) · [Web CI](https://github.com/ish4ra/HuntWick/actions/runs/46233883393)
 
 ```mermaid
 flowchart LR

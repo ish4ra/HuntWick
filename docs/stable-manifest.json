@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "notes": "0.1.0\n\n### Desktop discovery\n\n- First stable release with Sherlock Original, Enhanced Search, Maigret and Deep Search. Full Search remains the default.\n- Verify RubyGems profiles by matching the public API handle and numeric account ID.\n- Classify Mastodon instances under Social Media when their reviewed lookup previously inherited the Forums category.\n\n### Installation and updates\n\n- Includes the Pivot identity, local platform artwork, signed updates, search history, per-category selection and targeted retries.\n- Preview-enabled RC.7 installations can select the newer signed stable release.\n",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRSlJIeG1NR0tJTXVDR0RjU2NHQmhSdU92eE0yWTYxVlRWUkZwQ0tmRFlTTDZJS1oybzFIUnlzbWtqbkdMNDVsTlQwNE5FY0FmL1RpMnVZSFFvU1BnQ3o5RklFYnVWMndVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM0NjgwCWZpbGU6SHVudFdpY2tfMC4xLjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMS4wCllKWWlLcjVTNGFoeWk0dnpoL3EwZlJQK2xNSUxtQnZNcHVwTW5PVG9TZ1U3RTZuY29HVDhxVmgvcWdqNFEzcmZicXh6NWFseDdIeWNiK0VPSmo3YUNnPT0K",
+      "url": "https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-pc-windows-msvc.exe"
+    },
+    "linux-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRSlJIeG1NR0tJTXRrLzg1dTZpN2tIamQyM0YxQ1RMRGY1K3ZsN0wvYUVIdVB1SVBwbThUbWtRWUVxeVNDNFZUSlQzdmxRUFhWcFNqN0dScDFsOHFVU1JsUmZnSGdZYmd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM0NDUxCWZpbGU6SHVudFdpY2tfMC4xLjBfYW1kNjQuQXBwSW1hZ2UJdmVyc2lvbjowLjEuMAp0QmY2RHVZbnpnVitmVDZkZzBDeEVXdklVdE12eURvM2JDczRheVJ5VThtQ0p1Ty9ManZJN1ZhWHU0RHZwUlBWV0ZycXlrSE1MOFZqT2czYnU5bzBBZz09Cg==",
+      "url": "https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-unknown-linux-gnu.AppImage"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRSlJIeG1NR0tJTWhKaWpSU09UVCt0M2lNMjV0RVhhbTIyTGQ0WFp3ZnBjeVVkZ0ZVTGdmV2lDVndOd1o2eGVTNmppUnd4aEZHcFhHc2k1YUlqSHlha1VhdFYwYU9uYmdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM0NDkxCWZpbGU6SHVudFdpY2suYXBwLnRhci5negl2ZXJzaW9uOjAuMS4wCmRmSDE0Q0toc0hpMysxdEtWNCtPSHluanJmdXhqaS9WNEFFbmZCUnVsWTRxM2RGMHV0ZnllRno0bkhFUThmVGYzQlpsdmtLaEhmQnhJbWg3MmJCWURnPT0K",
+      "url": "https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-aarch64-apple-darwin.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRSlJIeG1NR0tJTWtvY1d0aUVsQlNYeStINTZVUEswLzJGTVpGVFI5SWRmdjd4YWdjek53U3ZPMGdPb3dlSDhNQ3NEcHhUcEFrdjR3b1BNc3U0WWpLcUttZ2pMS25BRkFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM1ODIyCWZpbGU6SHVudFdpY2suYXBwLnRhci5negl2ZXJzaW9uOjAuMS4wCkxBYVN6VzFmVFA0ZW1HdUVGMGdhOXptbkVIL0YrSXR3Y3RRcTZzQUtiRmk3NWhIZk9GZFhIalZzZUZOMmJPZkswdXFPUnlMV09SMHRTTEVjbG5VcEJ3PT0K",
+      "url": "https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-apple-darwin.app.tar.gz"
+    }
+  }
+}
