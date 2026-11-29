@@ -7,3 +7,5 @@ The final installer source is `efd1ff538153ceb18309af7c05c5dd7d66990be5`. The cl
 RC.6 is the active preview. Publication of RC.7 requires successful artifact verification, read-only rehearsal and explicit owner authorization.
 
 Windows stopped before packaging when Git converted line endings in the pinned 9GAG SVG. A fresh checkout with `core.autocrlf=true` reproduced that SHA-256 mismatch. Marking the ledger's SVG and PNG inputs as byte-preserved restored the expected digest, and the complete registry check then passed in that checkout.
+
+The original matrix passed on both Macs and Linux, including the private AppImage upgrade. Windows was the sole failed target. The replacement uses source `18aa8b85cc622fcea37d25e7f30f3eeb722e8b44`, with the exact tree of the reviewed checkout correction at `a2be7d0`. A fresh Windows-style checkout passed the offline logo ledger. [Corrected production matrix](https://github.com/ish4ra/HuntWick/actions/runs/46212307953) · [Corrected-source Web CI](https://github.com/ish4ra/HuntWick/actions/runs/46212307988)
