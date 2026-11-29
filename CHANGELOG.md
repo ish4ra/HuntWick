@@ -2,6 +2,8 @@
 
 ## 0.1.0-rc.7
 
+Published to preview on all four production targets. [Public files and verification](docs/rc7-candidate.md)
+
 ### Search
 
 - Verify local Mastodon and Lemmy identities from instance APIs. Deep and Maigret accept a qualified handle for a supported instance.
