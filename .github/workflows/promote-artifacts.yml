@@ -1,7 +1,7 @@
-name: Promote verified v0.1.0
+name: Promote verified v0.1.1-beta.1
 on:
   push:
-    branches: [promote/stable, verify/stable]
+    branches: [promote/beta1, verify/beta1]
 
 permissions: {}
 concurrency:
@@ -12,7 +12,7 @@ jobs:
   promote:
     if: >-
       github.repository == 'ish4ra/HuntWick' &&
-      github.ref == 'refs/heads/promote/stable' &&
+      github.ref == 'refs/heads/promote/beta1' &&
       github.actor == github.repository_owner &&
       github.triggering_actor == github.repository_owner &&
       !github.event.deleted
@@ -27,10 +27,10 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: b00c71a27dc3070d185f4824fc094bea845641f4
+          ref: 57cab8612cfffef4bedaee0c3bbb1197f5eacc10
           path: candidate
           persist-credentials: false
-      - name: Verify the original ZIPs, publish v0.1.0 and activate stable
+      - name: Verify the original ZIPs, publish v0.1.1-beta.1 and verify preview
         env:
           GH_TOKEN: ${{ github.token }}
           HUNTWICK_ARTIFACT_PUBLIC_KEY: ${{ vars.UPDATER_PUBLIC_KEY }}
@@ -39,7 +39,7 @@ jobs:
   verify:
     if: >-
       github.repository == 'ish4ra/HuntWick' &&
-      github.ref == 'refs/heads/verify/stable' &&
+      github.ref == 'refs/heads/verify/beta1' &&
       github.actor == github.repository_owner &&
       github.triggering_actor == github.repository_owner &&
       !github.event.deleted
@@ -54,10 +54,10 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: b00c71a27dc3070d185f4824fc094bea845641f4
+          ref: 57cab8612cfffef4bedaee0c3bbb1197f5eacc10
           path: candidate
           persist-credentials: false
-      - name: Verify original ZIPs, installer sizes and offline stable manifest
+      - name: Verify original ZIPs, installer sizes and offline preview
         env:
           GH_TOKEN: ${{ github.token }}
           HUNTWICK_ARTIFACT_PUBLIC_KEY: ${{ vars.UPDATER_PUBLIC_KEY }}
