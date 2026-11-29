@@ -25,6 +25,19 @@ import {
 } from './common'
 import { countStatuses, matchLinks, visibleIn, type Result, type ResultView, type Status } from '../model'
 
+import { engineLabel, engineSummary, sourceEvidence, verdictLabel } from '../attribution'
+
+export function EngineLabels({ row }: { row: Result }) {
+  const sources = sourceEvidence(row)
+  if (!sources.length) return <small className="row-detail">Unrecorded</small>
+  return <div className="engine-labels">{sources.map((source, index) => (
+    <small key={index} title={statuses[source.status]}>
+      <b>{engineLabel(source.provider)}</b> · {verdictLabel(source.status)}
+      {row.provider === source.provider && ' · Primary'}
+    </small>
+  ))}</div>
+}
+
 function ProfileLink({ row, ws }: { row: Result; ws: Workspace }) {
   if (!row.url) return <span className="muted">Unavailable</span>
   return (
@@ -40,7 +53,7 @@ function ProfileLink({ row, ws }: { row: Result; ws: Workspace }) {
 function Evidence({ row }: { row: Result }) {
   if (row.sources && row.sources.length > 1) {
     return <details className="source-evidence"><summary>{row.sources.length} source verdicts</summary>
-      {row.sources.map((source,index)=><small className="row-detail" key={index}>{source.provider} · {source.verdict ?? statuses[source.status]}</small>)}
+      {row.sources.map((source,index)=><small className="row-detail" key={index}>{source.provider} · {statuses[source.status]}{source.verdict && ' · '+source.verdict}{source.http && ' · HTTP '+source.http}</small>)}
     </details>
   }
   return <>
@@ -73,6 +86,7 @@ export default function Results({ ws }: { ws: Workspace }) {
   const active = isActive(run)
   const rows = run?.results ?? []
   const counts = useMemo(() => countStatuses(run?.results ?? []), [run?.results])
+  const engines = useMemo(() => engineSummary(run?.results ?? []), [run?.results])
   const matches = counts.found + counts.possible + counts.provider_match + counts.conflict
   const views: { key: ResultView; label: string; count: number; hint: string }[] = [
     { key: 'balanced', label: 'Balanced', count: matches, hint: 'Provider claims, including conflicts, and independently assessed matches' },
@@ -179,6 +193,16 @@ export default function Results({ ws }: { ws: Workspace }) {
                 </div>
               ))}
             </dl>
+            {!ws.hosted && engines.size > 0 && <details className="engine-summary" open>
+              <summary>Engine contributions</summary>
+              <div className="table-scroll"><table>
+                <thead><tr>{['Engine', 'Completed', 'Positive', 'Verified', 'Unique', 'Unresolved'].map(label =>
+                  <th key={label}>{label}</th>)}</tr></thead>
+                <tbody>{[...engines].map(([name, total]) => <tr key={name}><th scope="row">{name}</th>
+                  <td>{total.completed}</td><td>{total.positive}</td><td>{total.verified}</td>
+                  <td>{total.unique}</td><td>{total.unresolved}</td></tr>)}</tbody>
+              </table></div>
+            </details>}
             {run.error && (
               <p className="issue" role="alert">
                 {run.error}
@@ -302,6 +326,7 @@ export default function Results({ ws }: { ws: Workspace }) {
                   <StatusPill status={row.status} />
                   <span>{row.category}</span>
                 </div>
+                {!ws.hosted && <EngineLabels row={row} />}
                 <ProfileLink row={row} ws={ws} />
                 <Evidence row={row} />
               </article>
@@ -318,6 +343,7 @@ export default function Results({ ws }: { ws: Workspace }) {
                     </button>
                   </th>
                   <th>Status</th>
+                  {!ws.hosted && <th>Engine</th>}
                   <th>Category</th>
                   <th>Profile URL</th>
                 </tr>
@@ -338,6 +364,7 @@ export default function Results({ ws }: { ws: Workspace }) {
                       <StatusPill status={row.status} />
                       <Evidence row={row} />
                     </td>
+                    {!ws.hosted && <td><EngineLabels row={row} /></td>}
                     <td>{row.category}</td>
                     <td>
                       <ProfileLink row={row} ws={ws} />
