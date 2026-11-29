@@ -13,20 +13,22 @@ from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 REPO = "ish4ra/HuntWick"
-SHA = "4c283babbd4e6a4874e8633701bfeade2690f718"
-RUN = 46053737732
-VERSION = "0.1.0-rc.6"
+SHA = "18aa8b85cc622fcea37d25e7f30f3eeb722e8b44"
+RUN = 46212307953
+VERSION = "0.1.0-rc.7"
 TAG = "v" + VERSION
 API = f"https://api.github.com/repos/{REPO}"
 PUBLIC = f"https://github.com/{REPO}/releases/download"
 APP = Path("candidate").resolve()
 OUT = APP / "installers"
 # ID, original archive digest. Changing these pins requires a new owner review.
-ARCHIVES = {'huntwick-aarch64-apple-darwin': (15225818008, '4da1a8902b08d1b003f3158fc29e56ca2ab1db406cd92f9653ae8f75a1f5da37'),
- 'huntwick-x86_64-apple-darwin': (15226569453, '19259e1941895a8f68026177d9ffb69600c31397832d27be4632c7d6b3ea10ba'),
- 'huntwick-x86_64-pc-windows-msvc': (15225444679, '4e4cfd552102a6b1c55731726c02d9ac228175ae58fa7dfb31aa03707c57da1d'),
- 'huntwick-x86_64-unknown-linux-gnu': (15225299553, 'a7679a0fda5a65d13806375b7ba6e7e546a8e66ba2c4c2b701cbec2a750c23d8'),
- 'promotion-files': (15226294384, 'e992705bec75cf0d9c110ce2d04a887458a12aedf388e81e8d90b62e9338708a')}
+ARCHIVES = {
+    'huntwick-aarch64-apple-darwin': (15290751029, '67cf8660e843f1e3c5945dbe8a77aa09b7123a0f4d0f53d598b40a0ff19effb5'),
+    'huntwick-x86_64-apple-darwin': (15291745202, 'c5b6ffe6b990661a60e21426b74df4fd789b6f3085922c2c83ec5d075d0e2098'),
+    'huntwick-x86_64-pc-windows-msvc': (15289934581, '729ff749ba2bfa00ce8861db13fb876b916c1537820e89295e1293c327516730'),
+    'huntwick-x86_64-unknown-linux-gnu': (15290870691, 'e7f17b2d124d7c1a9aa23cbf81555301ce2889407fa3c4c2d5242345fdbb2971'),
+    'promotion-files': (15291311753, '9b502275a07f03266b785b6f35cef92f09e23b0db51fd7a0d939f949689699bd'),
+}
 KEY_HASH = "cd307eeee71b7a46e73fbf139469c5f087f57839ba5eba90e40782eeeb341669"
 
 
@@ -188,6 +190,9 @@ RC4 = ("latest-0.1.0-rc.4.json", 794590979, "98cdaa90f1fdef0ade2ff84d9d3489453f6
 RC5 = ("latest-0.1.0-rc.5.json", 795831425, "26a150727f70e68ec5d6510e4f68a4e2362f43d103e7ef1bd1e5f8d33c26577a")
 
 
+RC6 = ("latest-0.1.0-rc.6.json", 802764704, "733351e014ca4e14ae7f1981f4fb1b681b9da1284065e77e4a2e298fae91559b")
+
+
 def preview_inventory():
     feed = api("releases/tags/" + PREVIEW)
     require(feed["id"] == 459033318 and feed["prerelease"] and not feed["draft"],
@@ -202,16 +207,17 @@ def matches(asset, pin):
 
 def check_preview(assets, new):
     staging = "latest-" + VERSION + ".json"
-    require(set(assets) <= {RC4[0], RC5[0], staging, "latest.json"}, "Unexpected preview inventory")
+    require(set(assets) <= {RC4[0], RC5[0], RC6[0], staging, "latest.json"}, "Unexpected preview inventory")
     require(matches(assets.get(RC4[0]), RC4), "RC.4 rollback changed")
+    require(matches(assets.get(RC5[0]), RC5), "RC.5 rollback changed")
     live = assets.get("latest.json")
-    backup = assets.get(RC5[0])
+    backup = assets.get(RC6[0])
     staged = assets.get(staging)
     if staged:
         require(staged["digest"] == new and staged["state"] == "uploaded", "Unexpected staged manifest")
-    if matches(live, RC5) and not backup:
+    if matches(live, RC6) and not backup:
         return "previous"
-    require(matches(backup, RC5), "RC.5 rollback changed")
+    require(matches(backup, RC6), "RC.6 rollback changed")
     if not live and staged:
         return "paused"
     require(live and live["digest"] == new and live["state"] == "uploaded" and not staged,
@@ -220,7 +226,7 @@ def check_preview(assets, new):
 
 
 def verify_rollbacks(temp, assets):
-    for pin in (RC4, RC5):
+    for pin in (RC4, RC5, RC6):
         name = pin[0] if matches(assets.get(pin[0]), pin) else "latest.json"
         require(matches(assets.get(name), pin), "Missing pinned rollback")
         path = temp / pin[0]
@@ -254,14 +260,14 @@ def update_preview(temp):
     def rename(asset, name):
         api(f"releases/assets/{asset['id']}", "PATCH", {"name": name})
     if state == "previous":
-        rename(assets["latest.json"], RC5[0])
+        rename(assets["latest.json"], RC6[0])
     try:
         rename(staged, "latest.json")
     except Exception:
         current = preview_inventory()
-        if (matches(current.get(RC4[0]), RC4) and matches(current.get(RC5[0]), RC5)
+        if (matches(current.get(RC4[0]), RC4) and matches(current.get(RC5[0]), RC5) and matches(current.get(RC6[0]), RC6)
                 and "latest.json" not in current):
-            rename(current[RC5[0]], "latest.json")
+            rename(current[RC6[0]], "latest.json")
         raise
     require(preview_preflight(temp) == "active", "Activation or rollback verification failed")
 
@@ -290,7 +296,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         if args.verify_only:
             names, manifest = verify_candidate(Path(directory))
-            require(preview_preflight(Path(directory)) == "previous", "Rehearsal requires the pinned RC.5 preview")
+            require(preview_preflight(Path(directory)) == "previous", "Rehearsal requires the pinned RC.6 preview")
             print(f"::notice title=Verified preview manifest SHA-256::{digest(OUT / 'latest.json')}")
             for platform, entry in manifest["platforms"].items():
                 print(f"::notice title=Verified {platform} updater signature::{entry['signature']}")
