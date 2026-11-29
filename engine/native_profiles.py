@@ -6,6 +6,7 @@ import requests
 
 from catalog import native_rules
 from http_workers import connection_status
+from mainstream import mainstream_evidence
 from providers import HOST_LABEL, http_warning, original
 
 PROVIDER = 'HuntWick public lookup'
@@ -24,7 +25,7 @@ def native(name, rule, username, timeout, network):
         return {**row,'verdict':'Invalid handle'}
     probe = spec['urlProbe'].format(handle)
     headers = {'User-Agent':'HuntWick public profile lookup (+https://github.com/ish4ra/HuntWick)',
-               'Accept':'text/html' if name=='osu!' else 'application/json'}
+               'Accept':'text/html' if name in {'osu!', 'YouTube', 'TikTok'} else 'application/json'}
     try:
         with network.session([probe]) as session:
             res = session.get(probe,headers=headers,allow_redirects=False,timeout=timeout)
@@ -44,6 +45,9 @@ def native(name, rule, username, timeout, network):
     # The AppView uses an explicit JSON error at 400 for a missing profile.
     if warning and not (warning == 'inconclusive' and name == 'Bluesky' and res.status_code == 400):
         return {**row,'status':warning,'verdict':f'HTTP {res.status_code}'}
+    if name in {'YouTube', 'TikTok'}:
+        status, verdict = mainstream_evidence(profile, username, res)
+        return {**row, 'status':status, 'verdict':verdict}
     try:
         data = res.json() if 'json' in res.headers.get('Content-Type','').lower() else {}
     except (ValueError,RecursionError):

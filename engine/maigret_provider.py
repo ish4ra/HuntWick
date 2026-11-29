@@ -73,15 +73,18 @@ def check(name, definition, username, timeout, network):
         # The Discourse profile JSON rules use HTTP status alone upstream.
         # A generic 200 page or a different account must not become a candidate.
         probe = definition['maigretRule'].get('urlProbe', '')
-        if row['status'] == 'provider_match' and probe.endswith('/u/{username}.json'):
+        github = probe == 'https://api.github.com/users/{username}'
+        if row['status'] == 'provider_match' and (github or probe.endswith('/u/{username}.json')):
             try:
                 payload = response.json()
             except (ValueError, RecursionError):
                 payload = None
-            user = payload.get('user') if isinstance(payload, dict) else None
-            if not (isinstance(user, dict) and isinstance(user.get('username'), str)
-                    and user['username'].casefold() == username.casefold() and type(user.get('id')) is int):
-                row.update(status='inconclusive', message='Response lacked the requested Discourse identity.')
+            user = payload if github else (payload.get('user') if isinstance(payload, dict) else None)
+            field = 'login' if github else 'username'
+            if not (isinstance(user, dict) and isinstance(user.get(field), str)
+                    and user[field].casefold() == username.casefold() and type(user.get('id')) is int
+                    and user['id'] > 0 and (not github or response.url == params['url'])):
+                row.update(status='inconclusive', message='Response lacked the requested profile identity.')
         if verdict == 'Claimed' and warning == 'not_found':
             row['status'] = 'conflict'
     except requests.Timeout:

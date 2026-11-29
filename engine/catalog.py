@@ -41,7 +41,7 @@ def valid_https(url):
 def native_rules():
     import json
     raw = (DATA / 'native-v1.json').read_bytes()
-    if sha256(raw).hexdigest() != 'c0aaa54acf02fda07c6bf60559ca7cb40efa32f73b2ba168f21e835db89d986e':
+    if sha256(raw).hexdigest() != '240d50fd594c100bc9c54e52af5c4ab479be38c3e745800a094ae7dd77096942':
         raise ValueError('Bundled native catalog integrity check failed.')
     manifest = json.loads(raw)
     if manifest['schema'] != 1 or manifest['license'] != 'MIT':

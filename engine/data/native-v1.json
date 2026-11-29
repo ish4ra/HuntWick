@@ -83,6 +83,22 @@
       "category": "Development",
       "source": "https://github.com/rubygems/rubygems.org/blob/8d4623e862281eedeed537a606bd95e783ebf410/app/controllers/api/v1/profiles_controller.rb",
       "nativeOnly": false
+    },
+    "YouTube": {
+      "url": "https://www.youtube.com/@{}",
+      "urlProbe": "https://www.youtube.com/@{}",
+      "urlMain": "https://www.youtube.com",
+      "category": "Social Media",
+      "source": "https://github.com/sherlock-project/sherlock/issues/2977",
+      "nativeOnly": false
+    },
+    "TikTok": {
+      "url": "https://www.tiktok.com/@{}",
+      "urlProbe": "https://www.tiktok.com/@{}",
+      "urlMain": "https://www.tiktok.com",
+      "category": "Social Media",
+      "source": "https://github.com/sherlock-project/sherlock/issues/1076",
+      "nativeOnly": false
     }
   }
 }

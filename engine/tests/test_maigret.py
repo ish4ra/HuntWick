@@ -15,7 +15,7 @@ class MaigretTests(unittest.TestCase):
             response = requests.Response()
             response.status_code = 200
             response.url = 'https://api.github.com/users/fixture'
-            response._content = b'{}'
+            response._content = b'{"login":"fixture","id":23}'
             net = pool.return_value.__enter__.return_value
             net.request.return_value = response
             rows = list(events(dict(op='search', providerMode='maigret', username='fixture',
