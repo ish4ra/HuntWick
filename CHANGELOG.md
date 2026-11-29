@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.0
+
+### Desktop discovery
+
+- First stable release with Sherlock Original, Enhanced Search, Maigret and Deep Search. Full Search remains the default.
+- Verify RubyGems profiles by matching the public API handle and numeric account ID.
+- Classify Mastodon instances under Social Media when their reviewed lookup previously inherited the Forums category.
+
+### Installation and updates
+
+- Includes the Pivot identity, local platform artwork, signed updates, search history, per-category selection and targeted retries.
+- Preview-enabled RC.7 installations can select the newer signed stable release.
+
 ## 0.1.0-rc.7
 
 Published to preview on all four production targets. [Public files and verification](docs/rc7-candidate.md)

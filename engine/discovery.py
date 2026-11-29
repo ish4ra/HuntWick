@@ -60,6 +60,8 @@ def catalog(items, version):
         row['engines'] = modes(item)
         if any(federated.family(rule) for _, rule in item.get('maigret', [])):
             row['federated'] = True
+            if row['category'] == 'Forums' and any(federated.family(rule) == 'mastodon' for _,rule in item['maigret']):
+                row['category'] = 'Social Media'
     unavailable = {r['name']:r['reason'] for r in result['unavailable']}
     unavailable['SpankBang'] = 'No public username rule in the bundled Sherlock or Maigret catalogs.'
     for name, reason in snapshot()['unavailable'].items():

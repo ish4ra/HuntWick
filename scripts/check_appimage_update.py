@@ -62,16 +62,22 @@ def acceptance(tmp):
                         self.send_error(404)
                         return
                     data = dict(manifest)
+                    if n < 6:
+                        data['version'] = '0.0.1'
                     if n == 6:
                         data['version'] = '1.10.0'
                 else:
                     data = dict(manifest)
+                    if n == 1:
+                        data['version'] = '0.2.0-beta.1'
                     if n == 2:
                         data['version'] = '0.0.1'
                     elif n == 3:
                         data['platforms'] = {'unsupported': next(iter(manifest['platforms'].values()))}
                     elif n == 5:
                         data['version'] = '1.9.0-rc.10'
+                    elif n == 6:
+                        data['version'] = '0.1.0-rc.7'
                     elif n == 4:
                         data['platforms'] = {'linux-x86_64': dict(manifest['platforms']['linux-x86_64'],signature='invalid')}
                 body = json.dumps(data).encode()
@@ -141,8 +147,8 @@ def acceptance(tmp):
         app.write_text(app.read_text().replace('ws.desktop && <Updates','ws.desktop && !("__HUNTWICK_VERIFY_INSTALL__" in window) && <Updates'))
         env.update(CARGO_TARGET_DIR=str(ROOT/'src-tauri/target'), APPIMAGE_EXTRACT_AND_RUN='1')
         run(cli,'build','--ci','--target',TARGET,'--bundles','appimage','--config',
-            json.dumps({'version':'0.1.0-rc.1'}),'--','--locked',cwd=checkout,env=env)
-        old,=(ROOT/'src-tauri/target'/TARGET/'release/bundle/appimage').glob('*0.1.0-rc.1*.AppImage')
+            json.dumps({'version':'0.1.0-rc.7'}),'--','--locked',cwd=checkout,env=env)
+        old,=(ROOT/'src-tauri/target'/TARGET/'release/bundle/appimage').glob('*0.1.0-rc.7*.AppImage')
         installed=tmp/'installed.AppImage'
         shutil.copy2(old,installed)
         with payload.open('rb') as stream:

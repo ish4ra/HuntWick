@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from sherlock_project.sites import SitesInformation
 
 DATA = Path(__file__).parent / 'data'
-DATABASE_VERSION = '4e2a4f6 + exclusions 1096274 + native 2026-11-28.1'
+DATABASE_VERSION = '4e2a4f6 + exclusions 1096274 + native 2026-11-29.1'
 UPDATED_AT = '2026-11-25'
 DIGESTS = {
     'sites.json': '3fdfc6694c5cd99798881215554b09e617c6d5284a6219fae309882566a9fb30',
@@ -41,7 +41,7 @@ def valid_https(url):
 def native_rules():
     import json
     raw = (DATA / 'native-v1.json').read_bytes()
-    if sha256(raw).hexdigest() != 'f0183fb39376b092335058f18ad4f05b741350858d3494be64e5030a3e0c29d1':
+    if sha256(raw).hexdigest() != 'c0aaa54acf02fda07c6bf60559ca7cb40efa32f73b2ba168f21e835db89d986e':
         raise ValueError('Bundled native catalog integrity check failed.')
     manifest = json.loads(raw)
     if manifest['schema'] != 1 or manifest['license'] != 'MIT':

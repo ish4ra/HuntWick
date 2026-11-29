@@ -18,6 +18,8 @@ jobs:
     if: >-
       github.ref != 'refs/heads/verify/rc5' && github.ref != 'refs/heads/promote/rc5' &&
       github.ref != 'refs/heads/verify/rc6' && github.ref != 'refs/heads/promote/rc6' &&
+      !(github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[stable production] ')) &&
+      github.ref != 'refs/heads/verify/stable' && github.ref != 'refs/heads/promote/stable' &&
       github.ref != 'refs/heads/verify/rc7' && github.ref != 'refs/heads/promote/rc7' &&
       github.ref != 'refs/heads/build/production-candidate' &&
       !(github.event_name == 'push' && github.ref == 'refs/heads/feat/phase-1-desktop-mvp' &&
@@ -34,7 +36,8 @@ jobs:
     if: >-
       github.repository == 'ish4ra/HuntWick' && github.actor == github.repository_owner &&
       github.triggering_actor == github.repository_owner &&
-      github.event_name == 'push' && github.ref == 'refs/heads/build/production-candidate'
+      github.event_name == 'push' && (github.ref == 'refs/heads/build/production-candidate' ||
+      (github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[stable production] ')))
     permissions:
       contents: read
       actions: read

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "2026-11-28.1",
+  "revision": "2026-11-29.1",
   "license": "MIT",
   "validation": "synthetic fixtures",
   "sites": {
@@ -75,6 +75,14 @@
       "category": "Community",
       "source": "https://github.com/inaturalist/iNaturalistAPI/blob/9f9738d69e083cab8e55d2da783312a32e83b512/lib/models/user.js",
       "nativeOnly": true
+    },
+    "RubyGems": {
+      "url": "https://rubygems.org/profiles/{}",
+      "urlProbe": "https://rubygems.org/api/v1/profiles/{}.json",
+      "urlMain": "https://rubygems.org",
+      "category": "Development",
+      "source": "https://github.com/rubygems/rubygems.org/blob/8d4623e862281eedeed537a606bd95e783ebf410/app/controllers/api/v1/profiles_controller.rb",
+      "nativeOnly": false
     }
   }
 }

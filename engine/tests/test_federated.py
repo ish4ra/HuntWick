@@ -6,7 +6,7 @@ import requests
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from catalog import load_sites
-from discovery import directory, run_profile
+from discovery import catalog, directory, run_profile
 
 
 class LocalIdentity(unittest.TestCase):
@@ -21,6 +21,11 @@ class LocalIdentity(unittest.TestCase):
         row = run_profile('maigret',instance,self.items[instance],'fixture',3,net,False)
         self.assertFalse(net.request.call_args.args[0]['redirect'])
         return row['status']
+
+    def test_instance_category(self):
+        rows = {s['name']:s['category'] for s in catalog(self.items, 'fixture')['sites']}
+        self.assertEqual(rows['mastodon.online'], 'Social Media')
+        self.assertEqual(rows['lemmy.ml'], 'Forums')
 
     def test_mastodon_instances(self):
         for host in ('mastodon.social','mastodon.online'):
