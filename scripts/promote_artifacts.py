@@ -23,7 +23,13 @@ PUBLIC = f"https://github.com/{REPO}/releases/download"
 APP = Path("candidate").resolve()
 OUT = APP / "installers"
 # ID, original archive digest. Changing these pins requires a new owner review.
-ARCHIVES = {}
+ARCHIVES = {
+    'huntwick-aarch64-apple-darwin': (15343608971, '50431be5e62db4cd5a28eabd6ef529254ec882eb48719292156f134c5ef88f73'),
+    'huntwick-x86_64-apple-darwin': (15345957251, 'ae0d5840a4f834fce767ef24f3a7c4c30b0cf0be2aaf18b9b7fe7ffe811d5553'),
+    'huntwick-x86_64-pc-windows-msvc': (15343828954, '176422a645d566e5b19d345a72d95778fff7bc6b0c74b2f828f89f5a4e3e6aad'),
+    'huntwick-x86_64-unknown-linux-gnu': (15343398849, '4a2c1794720a52027109f1c2419ba6bee8a5e0e4829f9bcfd985abe0b73fccac'),
+    'promotion-files': (15345773100, 'f9c125734ea887ebe045d5973658c458935fa3cc68c07cb9f0f9c50dee9e5d53'),
+}
 KEY_HASH = "cd307eeee71b7a46e73fbf139469c5f087f57839ba5eba90e40782eeeb341669"
 
 
