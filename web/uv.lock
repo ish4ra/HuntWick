@@ -185,7 +185,7 @@ wheels = [
 
 [[package]]
 name = "huntwick-engine"
-version = "0.1.1b1"
+version = "0.1.1"
 source = { virtual = "../engine" }
 dependencies = [
     { name = "requests" },

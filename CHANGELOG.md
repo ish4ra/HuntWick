@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Deep Search can recover independent profile evidence after a DNS failure. GitHub and GitLab API checks require a matching account identity. Enhanced and Deep searches assess YouTube and TikTok owner metadata.
+- Table, card and saved results show recorded engine attribution, primary and secondary verdicts, and per-engine statistics. Shared positives do not count as unique discoveries.
+- Controlled fixtures showed one additional Deep true candidate and one additional verified account. The owner's Apple Silicon beta run and RC.7 both returned 21 candidates, including four verified. The beta finished in 15 min 49 s versus 17 min 17 s for RC.7. These runs demonstrated no practical recall gain.
+- Access denials, timeouts, changing site rules and ambiguous responses still limit coverage. The owner confirmed the in-app beta upgrade, Deep Full search and attribution UI. Standalone live-mode acceptance remains unverified.
+
 ## 0.1.1-beta.1
 
 ### Desktop search and results

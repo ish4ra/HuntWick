@@ -42,7 +42,8 @@ export async function driveUpgrade(siteCount: number) {
   await report('stable supersedes older preview')
   if ((await check(true)).offer?.version !== '1.10.0') throw Error('Older preview superseded stable update')
   await report('signed candidate')
-  const {offer:valid}=await check(true)
-  if (valid?.version !== '0.1.1-beta.1') throw Error('Expected signed beta update')
+  const includePreview = false
+  const {offer:valid}=await check(includePreview)
+  if (valid?.version !== '0.1.1') throw Error('Expected signed stable update')
   await invoke('install_update',{version:valid.version})
 }

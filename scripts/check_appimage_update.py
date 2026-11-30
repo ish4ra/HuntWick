@@ -24,7 +24,7 @@ def run(*args, **kwargs):
     return subprocess.run(args, check=True, **kwargs)
 
 
-def acceptance(tmp):
+def acceptance(tmp, installed_version, source):
     release = tmp/'release'
     release.mkdir()
     candidate, = (ROOT/'installers'/TARGET).glob('*.AppImage')
@@ -63,18 +63,22 @@ def acceptance(tmp):
                         return
                     data = dict(manifest)
                     data['version'] = '0.1.0'
+                    if n == 7:
+                        data['version'] = VERSION
                     if n == 6:
                         data['version'] = '1.10.0'
                 else:
                     data = dict(manifest)
                     if n == 1:
-                        data['version'] = VERSION
+                        data['version'] = '0.2.0-beta.1'
                     if n == 2:
                         data['version'] = '0.0.1'
                     elif n == 3:
                         data['platforms'] = {'unsupported': next(iter(manifest['platforms'].values()))}
                     elif n == 5:
                         data['version'] = '1.9.0-rc.10'
+                    elif n == 6:
+                        data['version'] = '0.1.1-beta.1'
                     elif n == 4:
                         data['platforms'] = {'linux-x86_64': dict(manifest['platforms']['linux-x86_64'],signature='invalid')}
                 body = json.dumps(data).encode()
@@ -104,9 +108,8 @@ def acceptance(tmp):
         # Only its build-time trust anchor, feed, version and test driver differ.
         checkout=tmp/'old'
         run('git','clone','-q','--local','--no-hardlinks',ROOT,checkout)
-        stable_source = 'b00c71a27dc3070d185f4824fc094bea845641f4'
-        run('git','fetch','-q','--depth=1','https://github.com/ish4ra/HuntWick.git',stable_source,cwd=checkout)
-        run('git','checkout','-q','--detach',stable_source,cwd=checkout)
+        run('git','fetch','-q','--depth=1','https://github.com/ish4ra/HuntWick.git',source,cwd=checkout)
+        run('git','checkout','-q','--detach',source,cwd=checkout)
         (checkout/'node_modules').symlink_to(ROOT/'node_modules',target_is_directory=True)
         (checkout/'engine/dist').symlink_to(ROOT/'engine/dist',target_is_directory=True)
         service=checkout/'src-tauri/src/updates.rs'
@@ -133,7 +136,7 @@ def acceptance(tmp):
         driver=checkout/'src/useHuntWick.ts'
         orig="void invoke('confirm_install', { siteCount })"
         assert orig in driver.read_text()
-        shutil.copyfile(ROOT/'scripts/fixtures/drive_upgrade.ts',checkout/'src/driveUpgrade.ts')
+        (checkout/'src/driveUpgrade.ts').write_text((ROOT/'scripts/fixtures/drive_upgrade.ts').read_text().replace('const includePreview = false', f'const includePreview = {str(installed_version.endswith("beta.1")).lower()}'))
         # Keep the leading Vite triple-slash directive before all imports.
         driver.write_text(driver.read_text().replace('import { useEffect', "import {driveUpgrade} from './driveUpgrade'\nimport { useEffect", 1).replace(
             orig, "void driveUpgrade(siteCount).catch(e=>invoke('confirm_install',{siteCount,step:'FAILED '+String(e)}))")
@@ -147,8 +150,8 @@ def acceptance(tmp):
         app.write_text(app.read_text().replace('ws.desktop && <Updates','ws.desktop && !("__HUNTWICK_VERIFY_INSTALL__" in window) && <Updates'))
         env.update(CARGO_TARGET_DIR=str(ROOT/'src-tauri/target'), APPIMAGE_EXTRACT_AND_RUN='1')
         run(cli,'build','--ci','--target',TARGET,'--bundles','appimage','--config',
-            json.dumps({'version':'0.1.0'}),'--','--locked',cwd=checkout,env=env)
-        old,=(ROOT/'src-tauri/target'/TARGET/'release/bundle/appimage').glob('*_0.1.0_*.AppImage')
+            json.dumps({'version':installed_version}),'--','--locked',cwd=checkout,env=env)
+        old,=(ROOT/'src-tauri/target'/TARGET/'release/bundle/appimage').glob(f'*_{installed_version}_*.AppImage')
         installed=tmp/'installed.AppImage'
         shutil.copy2(old,installed)
         with payload.open('rb') as stream:
@@ -180,7 +183,7 @@ def acceptance(tmp):
             with installed.open('rb') as f:
                 if hashlib.file_digest(f,'sha256').digest()!=expected:
                     raise RuntimeError('Installed image does not match the signed candidate.')
-            if list(attempts.values()) != [6,7]:
+            if list(attempts.values()) != [6 if installed_version.endswith('beta.1') else 5,7]:
                 raise RuntimeError(f'Unexpected update feed requests: {attempts}')
             preserved={}
             data=tmp/'data'
@@ -206,7 +209,12 @@ def acceptance(tmp):
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            acceptance(Path(tmp))
+            for version, source in [('0.1.0','b00c71a27dc3070d185f4824fc094bea845641f4'),
+                                    ('0.1.1-beta.1','57cab8612cfffef4bedaee0c3bbb1197f5eacc10')]:
+                work = Path(tmp)/version
+                work.mkdir()
+                acceptance(work, version, source)
+                print(f'Verified {version} to {VERSION} with preferences and history preserved.', flush=True)
         except (RuntimeError, subprocess.SubprocessError) as exc:
             print(f'::error title=AppImage upgrade fixture::{exc}', flush=True)
             raise
