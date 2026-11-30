@@ -4,7 +4,7 @@
 
 ![HuntWick — OSINT, simplified.](docs/readme-assets/hero.svg)
 
-[Static hero](docs/readme-assets/hero-static.png) · [Stable production checks](https://github.com/ish4ra/HuntWick/actions/runs/46233883428) · [Stable Web CI](https://github.com/ish4ra/HuntWick/actions/runs/46233883393)
+[Static hero](docs/readme-assets/hero-static.png) · [Stable production checks](https://github.com/ish4ra/HuntWick/actions/runs/46344369412) · [Stable Web CI](https://github.com/ish4ra/HuntWick/actions/runs/46344369247)
 
 HuntWick Desktop is a local application for discovering public profiles that use a particular username. Enter a handle, keep the default **Full search** for every enabled compatible platform, or choose **Quick search** for a curated set. Select **Search** to start. Results appear as checks finish. A matching username alone cannot establish identity or common ownership.
 
@@ -12,15 +12,15 @@ HuntWick Desktop is a local application for discovering public profiles that use
 
 [Desktop in light mode](docs/rc6-media/pivot/desktop-light.png) · [Web in light mode](docs/rc6-media/pivot/web-light.png)
 
-## Download HuntWick v0.1.0
+## Download HuntWick v0.1.1
 
-HuntWick v0.1.0 is the first stable release. From installed RC.7, open **Settings → Software updates → Check for updates**, select **Install 0.1.0 and restart**, then **Confirm restart**. Both prerelease preference settings offer the stable upgrade. [Release](https://github.com/ish4ra/HuntWick/releases/tag/v0.1.0) · [Checksums](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/SHA256SUMS) · [Verification](docs/stable-release.md)
+From v0.1.0 or v0.1.1-beta.1, open **Settings → Software updates → Check for updates**, select **Install 0.1.1 and restart**, then **Confirm restart**. Both prerelease preference settings offer the stable upgrade. [Release](https://github.com/ish4ra/HuntWick/releases/tag/v0.1.1) · [Checksums](https://github.com/ish4ra/HuntWick/releases/download/v0.1.1/SHA256SUMS) · [Verification](docs/development-handover.md)
 
-[Apple Silicon DMG](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-aarch64-apple-darwin.dmg) · [Intel Mac DMG](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-apple-darwin.dmg) · [Windows x64](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-pc-windows-msvc.exe) · [Linux Debian](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-unknown-linux-gnu.deb) · [Linux AppImage](https://github.com/ish4ra/HuntWick/releases/download/v0.1.0/HuntWick-0.1.0-x86_64-unknown-linux-gnu.AppImage)
+[Apple Silicon DMG](https://github.com/ish4ra/HuntWick/releases/download/v0.1.1/HuntWick-0.1.1-aarch64-apple-darwin.dmg) · [Intel Mac DMG](https://github.com/ish4ra/HuntWick/releases/download/v0.1.1/HuntWick-0.1.1-x86_64-apple-darwin.dmg) · [Windows x64](https://github.com/ish4ra/HuntWick/releases/download/v0.1.1/HuntWick-0.1.1-x86_64-pc-windows-msvc.exe) · [Linux Debian](https://github.com/ish4ra/HuntWick/releases/download/v0.1.1/HuntWick-0.1.1-x86_64-unknown-linux-gnu.deb) · [Linux AppImage](https://github.com/ish4ra/HuntWick/releases/download/v0.1.1/HuntWick-0.1.1-x86_64-unknown-linux-gnu.AppImage)
 
-The installers bundle the Python runtime and Sherlock. Launch HuntWick from your applications menu. The platform directory and settings work offline. A live search needs a network connection to the selected sites.
+The desktop installers bundle the Python engine, Sherlock and Maigret. Launch HuntWick from your applications menu. The platform directory and settings work offline. A live search needs a network connection to the selected sites.
 
-## Search workspace in v0.1.0
+## Search workspace in v0.1.1
 
 [Compact search console](docs/rc6-media/full-console-760.png) · [Coverage and live comparison](docs/rc6-quality.md) · [Search reliability measurements](docs/rc6-search-quality.md)
 
@@ -31,7 +31,7 @@ The installers bundle the Python runtime and Sherlock. Launch HuntWick from your
 | Maigret | 4,186 | Maigret checks additional developer and community sites, including individual forum instances. |
 | Deep Search | 4,553 | Native lookups, Sherlock and Maigret share a bounded time budget per profile. Expand a result to inspect overlapping verdicts. |
 
-¹ Counts use the bundled catalog with adult and experimental sites off. Deep Search counts distinct eligible profile routes. When multiple engines cover the same profile, expand its result to see their verdicts. A larger search can return the same number of matches. During a run the console shows checks completed, speed and an estimate of the time remaining.
+¹ Counts use the bundled catalog with adult and experimental sites off. Deep Search counts distinct eligible profile routes. The Engine column and card view show which providers participated and which supplied the primary verdict. Each engine summary separates unique contributions from shared positives. When multiple engines cover the same profile, expand its result to see their verdicts. A larger search can return the same number of matches. During a run the console shows checks completed, speed and an estimate of the time remaining.
 
 The pinned Maigret database contains 11,071 definitions. Upstream enables 10,335. HuntWick accepts 4,188 reviewed-route definitions before category preferences and records exclusion reasons for 6,883. Eligibility describes a supported rule. Sites can still time out, deny access or change their profiles. A provider claim and independent API evidence appear separately.
 
@@ -59,6 +59,8 @@ New installations check for stable updates. **Include prereleases** saves your c
 - Open public profile links in the system browser, copy links, or save local CSV, JSON and HTML reports. Exported files identify the search handle and can contain personal information.
 - Browse the installed platform catalog and disable individual sites. Counts reflect the actual bundled definitions, supported request types and current settings. The engine and database versions are available in Settings.
 - Choose a dark, light or system theme and the density of results. Use Ctrl+K or Cmd+K to return to the username field. Enable local history to reopen past searches.
+
+Development is paused after v0.1.1. The handover records the owner-device results, live-search limitations and recovery procedures. [Development handover](docs/development-handover.md)
 
 ## Privacy and responsible use
 
@@ -95,7 +97,7 @@ The access-restricted Web Edition serves the shared interface through FastAPI. I
 
 ![Authenticated browser search and CSV export menu using a synthetic handle](docs/readme-assets/web-search.gif)
 
-[Desktop browser screenshot](docs/rc6-media/pivot/web-desktop.png) · [Mobile screenshot](docs/rc6-media/pivot/web-mobile.png) · [Web CI](https://github.com/ish4ra/HuntWick/actions/runs/46233883393)
+[Desktop browser screenshot](docs/rc6-media/pivot/web-desktop.png) · [Mobile screenshot](docs/rc6-media/pivot/web-mobile.png) · [Web CI](https://github.com/ish4ra/HuntWick/actions/runs/46344369247)
 
 ```mermaid
 flowchart LR
