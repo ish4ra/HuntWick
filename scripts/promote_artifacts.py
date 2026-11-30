@@ -14,22 +14,16 @@ from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 REPO = "ish4ra/HuntWick"
-SHA = "b00c71a27dc3070d185f4824fc094bea845641f4"
-RUN = 46233883428
-VERSION = "0.1.0"
+SHA = "9e511a53fb019f9b03d45d3afa13d11cc7a1e576"
+RUN = 46344369412
+VERSION = "0.1.1"
 TAG = "v" + VERSION
 API = f"https://api.github.com/repos/{REPO}"
 PUBLIC = f"https://github.com/{REPO}/releases/download"
 APP = Path("candidate").resolve()
 OUT = APP / "installers"
 # ID, original archive digest. Changing these pins requires a new owner review.
-ARCHIVES = {
-    'huntwick-aarch64-apple-darwin': (15298419813, '67aafe3750157ef516a892b377cf550efd2122fe2fd630e16c48bb7e8db67dcf'),
-    'huntwick-x86_64-apple-darwin': (15299554633, '5f43ae83372d2673cf3ac6e196a740a2cd64d10554830454b20b6a2565e3d65e'),
-    'huntwick-x86_64-pc-windows-msvc': (15299621377, '4a236a8b3632bfa670d46e3e3947bdb7dc7b27bc925a0b20da82ecf5c054f414'),
-    'huntwick-x86_64-unknown-linux-gnu': (15298739392, '7c93f1e6d81826a58200e31e9279a2af13828d2c0298791477b5f037de75ea79'),
-    'promotion-files': (15299737285, 'aa0b437f0a4ae5bfc7c73c33ecc9624db84633c8a82fd002137644f63ce0e25b'),
-}
+ARCHIVES = {}
 KEY_HASH = "cd307eeee71b7a46e73fbf139469c5f087f57839ba5eba90e40782eeeb341669"
 
 
@@ -132,8 +126,6 @@ def verify_candidate(temp):
 
 
 def release(tag, names):
-    channel = tag == "updates-stable"
-    latest = "false" if channel else "true"
     refpath = "git/ref/tags/" + tag
     ref = api(refpath, missing=True)
     if ref:
@@ -156,10 +148,10 @@ def release(tag, names):
     if current is None:
         current = api("releases", "POST", {"tag_name": tag, "target_commitish": SHA,
                       "name": tag, "body": json.loads((OUT / "latest.json").read_bytes())["notes"],
-                      "draft": True, "prerelease": channel, "make_latest": latest})
+                      "draft": True, "prerelease": False, "make_latest": "true"})
     rid = current["id"]
     print(f"{tag} release ID {rid}", flush=True)
-    require(current["prerelease"] == channel and (ref or current["target_commitish"] == SHA),
+    require(not current["prerelease"] and (ref or current["target_commitish"] == SHA),
             f"Unexpected release state for {tag}")
     existing = {a["name"]: a for a in current["assets"]}
     require(set(existing) <= set(names), f"Unexpected assets on {tag}")
@@ -178,7 +170,7 @@ def release(tag, names):
         if not ref:
             api("git/refs", "POST", {"ref": "refs/tags/" + tag, "sha": SHA})
         require(api(refpath)["object"]["sha"] == SHA, f"Tag changed: {tag}")
-        api(f"releases/{rid}", "PATCH", {"draft": False, "prerelease": channel, "make_latest": latest})
+        api(f"releases/{rid}", "PATCH", {"draft": False, "prerelease": False, "make_latest": "true"})
     require(api(refpath)["object"]["sha"] == SHA, f"Incorrect published tag {tag}")
 
 
@@ -196,6 +188,9 @@ RC5 = ("latest-0.1.0-rc.5.json", 795831425, "26a150727f70e68ec5d6510e4f68a4e2362
 RC6 = ("latest-0.1.0-rc.6.json", 802764704, "733351e014ca4e14ae7f1981f4fb1b681b9da1284065e77e4a2e298fae91559b")
 
 
+RC7 = ("latest-0.1.0-rc.7.json", 806760739, "19a90f451b25bd0f1299c1dd7a3a4f8316681036862cecb4110e2c6687f9eca3")
+
+
 def preview_inventory():
     feed = api("releases/tags/" + PREVIEW)
     require(feed["id"] == 459033318 and feed["prerelease"] and not feed["draft"],
@@ -208,43 +203,104 @@ def matches(asset, pin):
             and asset["digest"] == "sha256:" + pin[2])
 
 
-def verify_preview(temp):
-    pins = (RC4, RC5, RC6, ("latest.json", 806760739, "19a90f451b25bd0f1299c1dd7a3a4f8316681036862cecb4110e2c6687f9eca3"))
+STABLE = "updates-stable"
+OLD = ("latest-0.1.0.json", 807459987, "a88c95d9bf0ea3c18f8556a9deb54cd418a5a67a8544f052219198e378736858")
+BETA = ("latest-0.1.1-beta.1.json", 809348227, "b81abe45e5e6fad7d2e391ee476aa8793639fa191659ff004c15601ba4ef32d3")
+
+
+def public_hash(temp, tag, name, expected):
+    path = temp / name
+    download(f"{PUBLIC}/{tag}/{name}", path)
+    require(digest(path) == expected, f"Public digest mismatch for {tag}/{name}")
+
+
+def preview(temp, archive=False):
     assets = preview_inventory()
-    require(set(assets) == {p[0] for p in pins}, "Unexpected preview inventory")
+    pins = (RC4, RC5, RC6, RC7, ("latest.json", *BETA[1:]))
+    require(set(assets) <= {p[0] for p in pins} | {BETA[0]}, "Unexpected preview asset")
     for pin in pins:
-        name = pin[0]
-        require(matches(assets.get(name), pin), "Preview asset changed: " + name)
-        path = temp / ("preview-" + name)
-        download(f"{PUBLIC}/{PREVIEW}/{name}", path)
-        require(digest(path) == pin[2], "Public preview checksum mismatch")
+        require(matches(assets.get(pin[0]), pin), "Preview changed: " + pin[0])
+        public_hash(temp, PREVIEW, pin[0], pin[2])
+    if archive and BETA[0] not in assets:
+        path = temp / BETA[0]
+        shutil.copyfile(temp / "latest.json", path)
+        subprocess.run(["gh", "release", "upload", PREVIEW, str(path), "--repo", REPO], check=True)
+        assets = preview_inventory()
+    if BETA[0] in assets:
+        require(assets[BETA[0]]["digest"] == "sha256:" + BETA[2], "Unexpected beta backup")
+        public_hash(temp, PREVIEW, BETA[0], BETA[2])
 
 
-def verify_stable_feed(temp):
-    # Release metadata can become visible before the canonical download URL.
-    # Retry only reads, and require the exact staged hash before reporting success.
-    for attempt in range(5):
-        try:
-            verify_public(temp, "updates-stable", ["latest.json"])
-            return
-        except ValueError:
-            if attempt == 4:
-                raise
-            time.sleep(3 * (attempt + 1))
+def stable_inventory():
+    feed = api("releases/tags/" + STABLE)
+    require(feed["id"] == 462140388 and feed["prerelease"] and not feed["draft"], "Stable feed changed")
+    return {a["name"]: a for a in feed["assets"]}
+
+
+def stable_state(temp):
+    assets = stable_inventory()
+    staged = "latest-" + VERSION + ".json"
+    new = "sha256:" + digest(OUT / "latest.json")
+    require(set(assets) <= {"latest.json", OLD[0], staged}, "Unexpected stable assets")
+    if staged in assets:
+        require(assets[staged]["digest"] == new and assets[staged]["state"] == "uploaded", "Staged manifest differs")
+    live = assets.get("latest.json")
+    if matches(live, OLD) and OLD[0] not in assets:
+        public_hash(temp, STABLE, "latest.json", OLD[2])
+        return "previous"
+    require(matches(assets.get(OLD[0]), OLD), "Stable rollback differs")
+    public_hash(temp, STABLE, OLD[0], OLD[2])
+    if live is None and staged in assets:
+        return "paused"
+    require(live and live["digest"] == new and staged not in assets, "Unexpected stable state")
+    return "active"
+
+
+def update_stable(temp):
+    state = stable_state(temp)
+    if state == "active":
+        return
+    staged = "latest-" + VERSION + ".json"
+    if staged not in stable_inventory():
+        path = temp / staged
+        shutil.copyfile(OUT / "latest.json", path)
+        subprocess.run(["gh", "release", "upload", STABLE, str(path), "--repo", REPO], check=True)
+    state = stable_state(temp)
+    public_hash(temp, STABLE, staged, digest(OUT / "latest.json"))
+    ident = stable_inventory()[staged]["id"]
+    if state == "previous":
+        api(f"releases/assets/{OLD[1]}", "PATCH", {"name": OLD[0]})
+    try:
+        api(f"releases/assets/{ident}", "PATCH", {"name": "latest.json"})
+    except Exception:
+        if "latest.json" not in stable_inventory():
+            api(f"releases/assets/{OLD[1]}", "PATCH", {"name": "latest.json"})
+        raise
+    require(stable_state(temp) == "active", "Stable activation failed")
 
 
 def promote(temp):
     names, manifest = verify_candidate(temp)
-    verify_preview(temp)
+    preview(temp)
+    stable_state(temp)
     release(TAG, names)
     verify_public(temp, TAG, names)
     for entry in manifest["platforms"].values():
         name = entry["url"].rsplit("/", 1)[1]
         require(entry["url"] == f"{PUBLIC}/{TAG}/{name}", "Unexpected manifest URL")
         subprocess.run(["node", "scripts/verify-update.mjs", temp / name, VERSION], cwd=APP, check=True)
-    release("updates-stable", ["latest.json"])
-    verify_stable_feed(temp)
-    verify_preview(temp)
+    preview(temp, archive=True)
+    update_stable(temp)
+    for attempt in range(9):
+        try:
+            verify_public(temp, STABLE, ["latest.json"])
+            break
+        except ValueError:
+            if attempt == 8:
+                raise
+            time.sleep(min(60, 10 * (attempt + 1)))
+    require(api("releases/latest")["tag_name"] == TAG, "Unexpected latest release")
+    print("Verified public versioned assets, stable manifest and retained rollback files.")
 
 
 if __name__ == "__main__":
@@ -254,9 +310,9 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         if args.verify_only:
             names, manifest = verify_candidate(Path(directory))
-            verify_preview(Path(directory))
-            for tag in (TAG, "updates-stable"):
-                require(api("git/ref/tags/" + tag, missing=True) is None, "Unexpected existing stable tag")
+            preview(Path(directory))
+            require(stable_state(Path(directory)) == "previous", "Stable feed must contain v0.1.0")
+            require(api("releases/latest")["tag_name"] == "v0.1.0", "Unexpected previous stable release")
             print(f"::notice title=Verified stable manifest SHA-256::{digest(OUT / 'latest.json')}")
             for platform, entry in manifest["platforms"].items():
                 print(f"::notice title=Verified {platform} updater signature::{entry['signature']}")
